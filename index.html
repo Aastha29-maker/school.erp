@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Aastha Public School ERP</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+body{margin:0;font-family:Arial;background:linear-gradient(to right,#74ebd5,#acb6e5)}
+header{background:#ff6f61;color:white;text-align:center;padding:15px}
+nav{display:flex;justify-content:center;background:#6a11cb}
+nav button{margin:5px;padding:10px;color:white;background:#2575fc;border:none;border-radius:5px}
+section{display:none;padding:20px}
+.card{background:white;padding:20px;margin:auto;max-width:800px;border-radius:10px;box-shadow:0 4px 10px rgba(0,0,0,0.2)}
+input,select{width:100%;padding:8px;margin:5px 0;border-radius:5px;border:1px solid #ccc}
+button{padding:8px;background:#ff6f61;color:white;border:none;border-radius:5px}
+</style>
+</head>
+<body>
+
+<!-- ENTRY -->
+<section id="entry">
+<div class="card">
+<h2>Enter Website Name</h2>
+<input id="siteName" placeholder="Type: Aastha Public School">
+<button onclick="enterSite()">Enter</button>
+</div>
+</section>
+
+<!-- HOME -->
+<section id="home">
+<header>
+<h1>Aastha Public School</h1>
+<p>Principal: Madhuri Sharma | Contact: 7055374001</p>
+</header>
+<div class="card">
+<h3>Login</h3>
+<select id="role">
+<option>Admin</option>
+<option>Teacher</option>
+<option>Student</option>
+</select>
+<input id="user" placeholder="Username">
+<input id="pass" placeholder="Password">
+<button onclick="login()">Login</button>
+<p>Admin: admin / 1234</p>
+</div>
+</section>
+
+<nav id="menu" style="display:none;text-align:center">
+<button onclick="showPage('students')">Students</button>
+<button onclick="showPage('attendance')">Attendance</button>
+<button onclick="showPage('homework')">Homework</button>
+<button onclick="showPage('fees')">Fees</button>
+</nav>
+
+<!-- STUDENTS -->
+<section id="students"><div class="card">
+<h2>Add Student</h2>
+<input id="sname" placeholder="Student Name">
+<input id="father" placeholder="Father Name">
+<input id="mother" placeholder="Mother Name">
+<input id="adhar" placeholder="Aadhar Number">
+<input id="mobile" placeholder="Mobile Number">
+<input id="dob" placeholder="DOB">
+<input id="address" placeholder="Address">
+<select id="class"><option>NC</option><option>UKG</option><option>1</option><option>2</option></select>
+<input id="section" placeholder="Section">
+<input id="roll" placeholder="Roll No">
+<button onclick="addStudent()">Add</button>
+<ul id="list"></ul>
+</div></section>
+
+<!-- ATTENDANCE -->
+<section id="attendance"><div class="card">
+<h2>Attendance</h2>
+<select id="aclass" onchange="loadStudents()"></select>
+<div id="attTable"></div>
+</div></section>
+
+<!-- HOMEWORK -->
+<section id="homework"><div class="card">
+<h2>Homework</h2>
+<select id="subject"><option>Maths</option><option>English</option></select>
+<input id="hw">
+<button onclick="addHW()">Upload</button>
+<ul id="hwList"></ul>
+</div></section>
+
+<!-- FEES -->
+<section id="fees"><div class="card">
+<h2>Fees</h2>
+<input id="fname" placeholder="Student Name">
+<input id="amount" placeholder="Amount">
+<input id="months" placeholder="Months">
+<button onclick="payFees()">Pay</button>
+<div id="receipt"></div>
+</div></section>
+
+<script>
+let students=JSON.parse(localStorage.getItem('students'))||[];
+let hw=JSON.parse(localStorage.getItem('hw'))||[];
+
+function enterSite(){
+if(siteName.value==='Aastha Public School'){
+showPage('home');
+}else alert('Enter correct name');
+}
+
+function login(){
+let r=role.value,u=user.value,p=pass.value;
+if(r==='Admin' && u==='admin' && p==='1234'){menu.style.display='block';showPage('students');}
+else if(r==='Teacher' && p.length===10){menu.style.display='block';showPage('attendance');}
+else if(r==='Student'){
+let s=students.find(x=>x.sname===u && x.dob===p);
+if(s){menu.style.display='block';showPage('attendance');}
+else alert('Invalid student');
+}
+}
+
+function showPage(id){
+document.querySelectorAll('section').forEach(s=>s.style.display='none');
+document.getElementById(id).style.display='block';
+}
+
+function addStudent(){
+let s={sname:sname.value,father:father.value,mother:mother.value,adhar:adhar.value,mobile:mobile.value,dob:dob.value,address:address.value,class:document.getElementById('class').value,section:section.value,roll:roll.value,att:0,total:0,fees:0};
+students.push(s);
+localStorage.setItem('students',JSON.stringify(students));
+display();
+}
+
+function display(){
+list.innerHTML='';students.forEach((s,i)=>{
+list.innerHTML+=`<li>${s.sname} (${s.class})</li>`;
+});
+}
+
+function loadStudents(){
+attTable.innerHTML='';students.forEach(s=>{
+attTable.innerHTML+=`<div>${s.sname} <input type='checkbox' onchange="mark('${s.mobile}',this.checked)"></div>`;
+});
+}
+
+function mark(m,p){if(!p) alert('SMS to '+m+' : Absent');}
+
+function addHW(){
+hw.push({sub:subject.value,text:document.getElementById('hw').value});
+localStorage.setItem('hw',JSON.stringify(hw));
+displayHW();
+}
+function displayHW(){hwList.innerHTML='';hw.forEach(x=>hwList.innerHTML+=`<li>${x.sub}: ${x.text}</li>`)}
+displayHW();
+
+function payFees(){
+let s=students.find(x=>x.sname===fname.value);
+if(s){
+s.fees+=parseInt(amount.value);
+receipt.innerHTML=`<b>Receipt</b><br>${s.sname}<br>${s.class}-${s.section}<br>₹${amount.value}<br>${months.value} months`;
+alert('SMS sent to '+s.mobile);
+}
+}
+
+['NC','UKG','1','2'].forEach(c=>aclass.innerHTML+=`<option>${c}</option>`);
+
+showPage('entry');
+</script>
+
+</body>
+</html>
